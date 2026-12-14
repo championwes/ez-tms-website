@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Build vs. Buy: The Real Cost of a DIY TMS</title>
+<meta name="description" content="Thinking about building your own TMS with AI? Run the numbers first. Interactive calculator: what a self-built TMS really costs vs. EZ TMS at $500/month." />
+<link rel="canonical" href="https://www.ez-tms.com/build-vs-buy" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="style.css" />
+<style>
+/* page-local styles — calculator */
+.bvb{padding:64px 0 40px;text-align:center}
+.bvb-title{font-size:clamp(32px,4.6vw,54px);color:#fff;margin-bottom:14px}
+.bvb-sub{font-family:var(--body);font-size:18px;color:#b9c4d9;margin:0 auto 10px;max-width:640px}
+.bvb-wrap{max-width:1060px;margin:0 auto;padding:0 var(--pad) 90px;display:grid;grid-template-columns:420px 1fr;gap:26px;align-items:start}
+.bvb-card{background:#fff;border-radius:22px;padding:34px 34px 30px;color:var(--navy2);
+  box-shadow:0 30px 80px rgba(5,8,20,.45);text-align:left}
+.bvb-card h2{font-size:22px;margin-bottom:20px;color:var(--navy2)}
+.bvb-field{margin-bottom:22px}
+.bvb-field > label{display:block;font-family:var(--body);font-weight:600;font-size:15px;margin-bottom:8px}
+.bvb-field select{width:100%;font-family:var(--body);font-size:16px;color:var(--navy);background:#f4f6fb;
+  border:1.5px solid #dde3f0;border-radius:10px;padding:12px 14px;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23182954' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+.bvb-field input[type=range]{width:100%;accent-color:var(--red)}
+.bvb-range-val{font-family:var(--body);font-weight:700;color:var(--red);font-size:15px}
+.bvb-hint{font-family:var(--body);font-size:12.5px;color:#6b748f;margin-top:6px;line-height:1.45}
+/* results */
+.bvb-vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.bvb-tile{border-radius:16px;padding:22px 20px;text-align:center}
+.bvb-tile.build{background:#f4f6fb;border:1.5px solid #dde3f0;color:var(--navy2)}
+.bvb-tile.ez{background:#fff;border:3px solid var(--red);color:var(--navy2)}
+.bvb-tile.ez .lbl{color:var(--red);opacity:1}
+.bvb-tile .lbl{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.bvb-tile .big{font-family:"Red Hat Display",var(--display);font-weight:900;font-size:clamp(26px,3vw,38px);line-height:1.1;margin:6px 0 2px}
+.bvb-tile.build .big{color:var(--red)}
+.bvb-tile .per{font-family:var(--body);font-size:12.5px;opacity:.75}
+.bvb-mult{font-family:"Red Hat Display",var(--display);font-weight:900;font-size:clamp(20px,2.2vw,27px);
+  color:#fff;text-align:center;margin:4px 0 18px}
+.bvb-mult .r{color:var(--red)}
+.bvb-break{width:100%;border-collapse:collapse;font-family:var(--body);font-size:14.5px;background:#fff;border-radius:16px;overflow:hidden}
+.bvb-break th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b748f;text-align:left;padding:12px 16px;border-bottom:1px solid #e6e9f1}
+.bvb-break th:last-child,.bvb-break td:last-child{text-align:right}
+.bvb-break td{padding:11px 16px;border-bottom:1px solid #eef1f7;color:#33405e}
+.bvb-break tr:last-child td{border-bottom:none;font-weight:700;color:var(--navy2);background:#f4f6fb}
+.bvb-note{font-family:var(--body);font-size:12.5px;color:#8b94ad;margin-top:12px;line-height:1.5;text-align:left}
+.bvb-note a{color:#8b94ad}
+/* hidden costs band */
+.bvb-hidden{background:#fff;padding:64px 0 72px}
+.bvb-hidden-inner{max-width:1060px;margin:0 auto;padding:0 var(--pad)}
+.bvb-hidden h2{font-size:clamp(24px,3vw,34px);color:var(--navy2);text-align:center;margin-bottom:34px}
+.bvb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bvb-risk{background:#f4f6fb;border-radius:14px;padding:20px 20px 18px}
+.bvb-risk h3{font-size:15.5px;color:var(--navy2);margin-bottom:7px;text-transform:none;font-family:var(--body);font-weight:700}
+.bvb-risk p{font-family:var(--body);font-size:14px;line-height:1.55;color:#4b5876}
+.bvb-cta{text-align:center;padding:56px var(--pad) 84px}
+.bvb-cta h2{font-size:clamp(26px,3.4vw,40px);color:#fff;margin-bottom:22px}
+@media (max-width:900px){
+  .bvb-wrap{grid-template-columns:1fr}
+  .bvb-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER (light) -->
+<header class="site-header light">
+  <div class="wrap header-inner">
+    <a href="index.html" class="logo"><img src="assets/logo-header.png" alt="EZ TMS" /></a>
+    <nav class="nav">
+      <a href="why-ez.html">About</a>
+      <div class="nav-dd">
+        <a href="#" class="nav-dd-trigger" aria-haspopup="true">Discover <span class="caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dd-menu">
+          <a href="truckload-shipping.html">Truckload Shipping</a>
+          <a href="ltl-portal.html">LTL Portal</a>
+          <a href="edi-connectivity.html">EDI Connectivity</a>
+        </div>
+      </div>
+      <a href="integrations.html">Integrations</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="index.html#cta">Contact</a>
+      <a href="https://portal.ezloader.app" class="btn-outline sm">Login</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="bvb">
+  <div class="wrap">
+    <h1 class="bvb-title">Build your own TMS?<br /><span class="r">Run the numbers first.</span></h1>
+    <p class="bvb-sub">AI makes it feel easy to build your own TMS. The code is the cheap part &mdash; here's what the whole thing actually costs.</p>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<div class="bvb-wrap">
+  <div class="bvb-card">
+    <h2>Your build, <span class="r">your numbers.</span></h2>
+
+    <div class="bvb-field">
+      <label for="who">Who's building it?</label>
+      <select id="who">
+        <option value="owner">Me (the owner), with AI tools</option>
+        <option value="freelancer" selected>A freelance developer</option>
+        <option value="agency">A development agency</option>
+      </select>
+      <p class="bvb-hint" id="whoHint"></p>
+    </div>
+
+    <div class="bvb-field">
+      <label for="scope">How much TMS do you need?</label>
+      <select id="scope">
+        <option value="core">Core: quote &rarr; dispatch &rarr; invoice</option>
+        <option value="integrated" selected>Core + integrations (loadboards, tracking, accounting)</option>
+        <option value="full">Full platform (+ portals, LTL rating, EDI, onboarding)</option>
+      </select>
+      <p class="bvb-hint" id="scopeHint"></p>
+    </div>
+
+    <div class="bvb-field">
+      <label for="hours">Build effort: <span class="bvb-range-val" id="hoursVal"></span></label>
+      <input type="range" id="hours" min="200" max="3000" step="50" />
+      <p class="bvb-hint">Already assumes AI speeds you up. Traditional custom TMS builds run 9&ndash;12 months with a team.</p>
+    </div>
+
+    <div class="bvb-field">
+      <label for="upkeep">Ongoing upkeep: <span class="bvb-range-val" id="upkeepVal"></span></label>
+      <input type="range" id="upkeep" min="5" max="80" step="5" />
+      <p class="bvb-hint">Bug fixes, API changes, security patches, server babysitting. Industry rule of thumb: 15&ndash;25% of the build cost, every year.</p>
+    </div>
+
+    <div class="bvb-field">
+      <label for="infra">Infrastructure &amp; services: <span class="bvb-range-val" id="infraVal"></span>/mo</label>
+      <input type="range" id="infra" min="100" max="2000" step="50" />
+      <p class="bvb-hint">Hosting, database, backups, monitoring, email service, API fees, AI/dev tool subscriptions.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="bvb-vs">
+      <div class="bvb-tile build">
+        <div class="lbl">Build it yourself &mdash; 3-year cost</div>
+        <div class="big" id="buildTotal">$0</div>
+        <div class="per" id="buildPer"></div>
+      </div>
+      <div class="bvb-tile ez">
+        <div class="lbl">EZ TMS &mdash; 3-year cost</div>
+        <div class="big">$18,000</div>
+        <div class="per">$500/month flat. 3 seats. Running tomorrow.</div>
+      </div>
+    </div>
+    <p class="bvb-mult">That's <span class="r" id="mult">0&times;</span> the cost &mdash; before your first load moves. <span id="timeline"></span></p>
+
+    <table class="bvb-break">
+      <tr><th>Where the money goes</th><th>3 years</th></tr>
+      <tr><td id="buildLineLbl">Building it</td><td id="buildLine">$0</td></tr>
+      <tr><td id="upkeepLineLbl">Keeping it alive</td><td id="upkeepLine">$0</td></tr>
+      <tr><td>Infrastructure &amp; services</td><td id="infraLine">$0</td></tr>
+      <tr><td>Your total</td><td id="totalLine">$0</td></tr>
+    </table>
+    <p class="bvb-note">Deliberately conservative: assumes the build succeeds on the first try, nothing ever breaks badly, and your time is worth only what's entered above. Benchmarks: custom TMS builds run <a href="https://svitla.com/industry-solutions/transportation-management-system-tms-we-provide/" target="_blank" rel="noopener">$50k&ndash;$120k for a core system</a> and <a href="https://www.scnsoft.com/scm/transportation-management-software" target="_blank" rel="noopener">$200k+ at full scope</a>; integrations consume <a href="https://appwrk.com/insights/transportation-management-system-development-cost" target="_blank" rel="noopener">30&ndash;50% of build budgets</a>; maintenance runs <a href="https://ventionteams.com/enterprise/software-maintenance-costs" target="_blank" rel="noopener">15&ndash;25% of build cost annually</a>; freelance developers bill <a href="https://arc.dev/employer-blog/freelance-developers-cost/" target="_blank" rel="noopener">$85&ndash;$135/hour</a>.</p>
+  </div>
+</div>
+
+<!-- HIDDEN COSTS -->
+<section class="bvb-hidden">
+  <div class="bvb-hidden-inner">
+    <h2>The costs that never make the spreadsheet</h2>
+    <div class="bvb-grid">
+      <div class="bvb-risk">
+        <h3>You become a software company</h3>
+        <p>Every hour debugging is an hour not covering loads. Your best margin comes from brokering freight &mdash; not from being on call for your own database at 2am.</p>
+      </div>
+      <div class="bvb-risk">
+        <h3>Security is on you</h3>
+        <p>Your TMS holds customer rates, carrier banking details, and MC numbers. One breach of a home-built system is your name on the apology email &mdash; and your liability.</p>
+      </div>
+      <div class="bvb-risk">
+        <h3>Integrations aren't open doors</h3>
+        <p>DAT, Truckstop, tracking providers, and factoring companies certify established platforms. Getting API access as a one-off homemade app ranges from slow to impossible.</p>
+      </div>
+      <div class="bvb-risk">
+        <h3>Key-person risk</h3>
+        <p>When the one person who understands the code leaves &mdash; or the AI session that wrote it is long gone &mdash; every bug becomes an archaeology project.</p>
+      </div>
+      <div class="bvb-risk">
+        <h3>Downtime = lost loads</h3>
+        <p>When a SaaS platform hiccups, a support team is already on it. When your build goes down on a Friday afternoon, dispatch stops until you fix it yourself.</p>
+      </div>
+      <div class="bvb-risk">
+        <h3>It's never finished</h3>
+        <p>Carriers change APIs. Shippers demand EDI. Rates move. A TMS isn't a project with an end date &mdash; it's a product that needs a team behind it. Ours has one since 2011.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="bvb-cta">
+  <h2>Keep the $100k.<br /><span class="r">Be running by Friday.</span></h2>
+  <a href="index.html#cta" class="btn-outline lg">Request a Demo</a>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="foot-brand">
+      <img src="assets/logo-foot.png" alt="EZ TMS" class="foot-logo" />
+      <div class="contact">
+        <span class="label">CONTACT US</span>
+        <a href="tel:8559395623">(855) 939-5623</a>
+        <a href="mailto:Sales@EZ-TMS.com">Sales@EZ-TMS.com</a>
+      </div>
+    </div>
+    <img src="assets/foam-8bit.png" alt="" class="foot-finger" />
+    <nav class="foot-nav">
+      <a href="why-ez.html">About</a>
+      <a href="#">Discover</a>
+      <a href="integrations.html">Integrations</a>
+      <a href="blog.html">Blog</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+  </div>
+  <div class="wrap copyright">© 2026 All Rights Reserved | EZ TMS | <a href="terms.html">General Terms and Conditions</a> | <a href="privacy.html">Privacy Policy</a></div>
+</footer>
+
+<script>
+(function () {
+  var EZ_3YR = 18000; // $500/mo x 36
+
+  // hourly rates and copy per builder type
+  var WHO = {
+    owner:      { rate: 75,  hint: "Your time, valued at a modest $75/hr. A brokerage owner's selling hour is usually worth far more than that." },
+    freelancer: { rate: 100, hint: "Mid-range US freelance rate ($85–$135/hr is typical). Offshore is cheaper per hour — and usually costs more in rework." },
+    agency:     { rate: 165, hint: "Typical US agency blended rate. Agencies also quote fixed-bid: core TMS builds start around $50k." }
+  };
+  // AI-assisted build-hour presets per scope
+  var SCOPE = {
+    core:       { hours: 500,  hint: "Quoting, dispatch, carrier records, invoicing. No integrations — you re-key everything." },
+    integrated: { hours: 1100, hint: "Integrations routinely consume 30–50% of custom TMS budgets — each one is its own mini-project, forever." },
+    full:       { hours: 2200, hint: "Customer portals, LTL rating, EDI, digital onboarding. This is years of product work, not a weekend project." }
+  };
+
+  var who = document.getElementById('who'), scope = document.getElementById('scope'),
+      hours = document.getElementById('hours'), upkeep = document.getElementById('upkeep'),
+      infra = document.getElementById('infra');
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+
+  function recalc(resetHours) {
+    var w = WHO[who.value], s = SCOPE[scope.value];
+    if (resetHours) { hours.value = s.hours; upkeep.value = who.value === 'owner' ? 20 : 25; infra.value = 600; }
+
+    document.getElementById('whoHint').textContent = w.hint;
+    document.getElementById('scopeHint').textContent = s.hint;
+    document.getElementById('hoursVal').textContent = Number(hours.value).toLocaleString() + ' hours';
+    document.getElementById('upkeepVal').textContent = upkeep.value + ' hrs/month';
+    document.getElementById('infraVal').textContent = fmt(infra.value);
+
+    var build = hours.value * w.rate;
+    var upkeep3yr = upkeep.value * w.rate * 36;
+    var infra3yr = infra.value * 36;
+    var total = build + upkeep3yr + infra3yr;
+
+    document.getElementById('buildTotal').textContent = fmt(total);
+    document.getElementById('buildPer').textContent = 'about ' + fmt(total / 36) + '/month over 3 years';
+    document.getElementById('mult').textContent = (total / EZ_3YR).toFixed(1).replace(/\.0$/, '') + '×';
+
+    // time-to-launch line: owner builds nights/weekends (~15 hrs/wk), pros ~30 hrs/wk
+    var weekly = who.value === 'owner' ? 15 : 30;
+    var months = Math.round(hours.value / weekly / 4.33);
+    document.getElementById('timeline').textContent =
+      'And roughly ' + months + ' month' + (months === 1 ? '' : 's') + ' before it dispatches its first load.';
+
+    document.getElementById('buildLineLbl').textContent = 'Building it (' + Number(hours.value).toLocaleString() + ' hrs × $' + w.rate + '/hr)';
+    document.getElementById('buildLine').textContent = fmt(build);
+    document.getElementById('upkeepLineLbl').textContent = 'Keeping it alive (' + upkeep.value + ' hrs/mo × 36 mo)';
+    document.getElementById('upkeepLine').textContent = fmt(upkeep3yr);
+    document.getElementById('infraLine').textContent = fmt(infra3yr);
+    document.getElementById('totalLine').textContent = fmt(total);
+  }
+
+  who.addEventListener('change', function(){ recalc(true); });
+  scope.addEventListener('change', function(){ recalc(true); });
+  hours.addEventListener('input', function(){ recalc(false); });
+  upkeep.addEventListener('input', function(){ recalc(false); });
+  infra.addEventListener('input', function(){ recalc(false); });
+  recalc(true);
+})();
+</script>
+<script src="assets/nav-menu.js"></script>
+<script src="assets/demo-modal.js"></script>
+<script src="assets/contact-modal.js"></script>
+<script src="assets/cookie-consent.js"></script>
+<script src="assets/game-modal.js"></script>
+</body>
+</html>

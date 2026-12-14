@@ -1,2 +1,7 @@
 /assets/fonts/*
   Access-Control-Allow-Origin: *
+
+/build-vs-buy
+  X-Robots-Tag: noindex
+/build-vs-buy.html
+  X-Robots-Tag: noindex
