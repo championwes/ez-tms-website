@@ -29,8 +29,34 @@ export async function onRequestPost({ request, env }) {
   const message = clean(data.message);
   const honeypot = clean(data.website); // real users leave this blank
 
-  // Bots fill the hidden honeypot — accept silently so they don't retry, but don't send.
+  // --- Spam gates. Silent drops return ok:true so bots think they succeeded. ---
+
+  // 1. Honeypot: bots fill the hidden field.
   if (honeypot) return json({ ok: true }, 200);
+
+  // 2. Timing: the page JS reports how long the form was open. Direct API posts
+  //    have no timer, and nobody real fills five fields in under 3 seconds.
+  const t = Number(data.t);
+  if (!Number.isFinite(t) || t < 3000) return json({ ok: true }, 200);
+
+  // 3. Link stuffing: real inquiries rarely carry 3+ URLs.
+  if ((message.match(/https?:\/\//gi) || []).length >= 3) return json({ ok: true }, 200);
+
+  // 4. Cloudflare Turnstile — enforced once TURNSTILE_SECRET_KEY is configured.
+  if (env.TURNSTILE_SECRET_KEY) {
+    const token = clean(data.cfToken);
+    if (!token) return json({ ok: false, error: 'Please complete the verification and try again.' }, 400);
+    const vr = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        secret: env.TURNSTILE_SECRET_KEY,
+        response: token,
+        remoteip: request.headers.get('CF-Connecting-IP') || undefined,
+      }),
+    }).then((r) => r.json()).catch(() => ({ success: false }));
+    if (!vr.success) return json({ ok: false, error: 'Verification failed — please try again.' }, 400);
+  }
 
   if (!name || !email || !message)
     return json({ ok: false, error: 'Please fill in your name, email, and message.' }, 400);

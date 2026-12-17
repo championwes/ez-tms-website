@@ -44,10 +44,30 @@
   var form = modal.querySelector('.contact-form');
   var thanks = modal.querySelector('.contact-thanks');
   var lastFocus = null;
+  var openedAt = 0;
+
+  // Cloudflare Turnstile (invisible bot check). Set the site key to enable;
+  // the server enforces it only when its TURNSTILE_SECRET_KEY env var is set.
+  var TURNSTILE_SITE_KEY = '';
+  var turnstileLoaded = false;
+  function ensureTurnstile() {
+    if (!TURNSTILE_SITE_KEY || turnstileLoaded) return;
+    turnstileLoaded = true;
+    var holder = document.createElement('div');
+    holder.className = 'cf-turnstile';
+    holder.setAttribute('data-sitekey', TURNSTILE_SITE_KEY);
+    form.insertBefore(holder, form.querySelector('.contact-submit'));
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }
 
   function open(e) {
     if (e) e.preventDefault();
     lastFocus = document.activeElement;
+    openedAt = Date.now();
+    ensureTurnstile();
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -93,7 +113,9 @@
     var d = new FormData(form), g = function (k) { return (d.get(k) || '').toString().trim(); };
     var payload = {
       name: g('name'), email: g('email'), company: g('company'),
-      phone: g('phone'), message: g('message'), website: g('website')
+      phone: g('phone'), message: g('message'), website: g('website'),
+      t: openedAt ? Date.now() - openedAt : 0,          // ms the form was open
+      cfToken: g('cf-turnstile-response')               // Turnstile token when enabled
     };
 
     errEl.hidden = true;
