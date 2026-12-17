@@ -48,7 +48,7 @@
 
   // Cloudflare Turnstile (invisible bot check). Set the site key to enable;
   // the server enforces it only when its TURNSTILE_SECRET_KEY env var is set.
-  var TURNSTILE_SITE_KEY = '';
+  var TURNSTILE_SITE_KEY = '0x4AAAAAAG0ffCjMnIAmLEYe';
   var turnstileLoaded = false;
   function ensureTurnstile() {
     if (!TURNSTILE_SITE_KEY || turnstileLoaded) return;
