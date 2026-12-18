@@ -161,7 +161,7 @@
         <div class="per">$500/month flat. 3 seats. Running tomorrow.</div>
       </div>
     </div>
-    <p class="bvb-mult">That's <span class="r" id="mult">0&times;</span> the cost &mdash; before your first load moves. <span id="timeline"></span></p>
+    <p class="bvb-mult">That's <span class="r" id="mult">0&times;</span> the cost &mdash; <span class="r" id="saveAmt">$0</span> you'd never get back. <span id="timeline"></span></p>
 
     <table class="bvb-break">
       <tr><th>Where the money goes</th><th>3 years</th></tr>
@@ -209,7 +209,7 @@
 
 <!-- CTA -->
 <section class="bvb-cta">
-  <h2>Keep the $100k.<br /><span class="r">Be running by Friday.</span></h2>
+  <h2>Keep the <span id="ctaSave">$100k</span>.<br /><span class="r">Be running by Friday.</span></h2>
   <a href="index.html#cta" class="btn-outline lg">Request a Demo</a>
 </section>
 
@@ -277,6 +277,9 @@
     document.getElementById('buildTotal').textContent = fmt(total);
     document.getElementById('buildPer').textContent = 'about ' + fmt(total / 36) + '/month over 3 years';
     document.getElementById('mult').textContent = (total / EZ_3YR).toFixed(1).replace(/\.0$/, '') + '×';
+    var savings = total - EZ_3YR;
+    document.getElementById('saveAmt').textContent = fmt(savings);
+    document.getElementById('ctaSave').textContent = fmt(savings);
 
     // time-to-launch line: owner builds nights/weekends (~15 hrs/wk), pros ~30 hrs/wk
     var weekly = who.value === 'owner' ? 15 : 30;
